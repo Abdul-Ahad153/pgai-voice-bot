@@ -11,7 +11,10 @@ import os
 import sys
 import time
 
+from dotenv import load_dotenv
 from twilio.rest import Client
+
+load_dotenv()  # read keys from .env
 
 client    = Client(os.environ["TWILIO_ACCOUNT_SID"], os.environ["TWILIO_AUTH_TOKEN"])
 PUBLIC_URL    = os.environ["PUBLIC_URL"].rstrip("/")

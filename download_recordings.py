@@ -10,7 +10,10 @@ import time
 from pathlib import Path
 
 import requests
+from dotenv import load_dotenv
 from twilio.rest import Client
+
+load_dotenv()  # read keys from .env
 
 client = Client(os.environ["TWILIO_ACCOUNT_SID"], os.environ["TWILIO_AUTH_TOKEN"])
 Path("recordings").mkdir(exist_ok=True)

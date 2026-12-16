@@ -8,7 +8,7 @@ Flow:
   2. Twilio streams G.711 ulaw audio to our FastAPI WebSocket
   3. We buffer inbound audio and detect silence using RMS energy
   4. When agent finishes speaking (silence detected), we transcribe via Groq Whisper
-  5. Transcript goes to Groq Llama-3.3-70B acting as the patient persona
+  5. Transcript goes to Groq Llama-3.1-8B-Instant acting as the patient persona
   6. Patient response text goes to Deepgram TTS to generate voice audio
   7. Audio converted to mulaw and streamed back to Twilio
 """
@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import JSONResponse, PlainTextResponse
 from groq import Groq
@@ -35,6 +36,8 @@ from twilio.twiml.voice_response import Connect, Stream, VoiceResponse
 from scenarios import SCENARIOS, build_system_prompt
 
 # ── Config ─────────────────────────────────────────────────────────────────────
+load_dotenv()  # read keys from .env
+
 TWILIO_SID    = os.environ["TWILIO_ACCOUNT_SID"]
 TWILIO_TOKEN  = os.environ["TWILIO_AUTH_TOKEN"]
 TWILIO_NUMBER = os.environ["TWILIO_PHONE_NUMBER"]
@@ -274,7 +277,7 @@ async def stream_handler(websocket: WebSocket, scenario_id: str):
     finally:
         ts    = datetime.now().strftime("%Y%m%d_%H%M%S")
         fname = f"transcripts/transcript_{scenario_id}_{scenario['name']}_{ts}.txt"
-        with open(fname, "w") as f:
+        with open(fname, "w", encoding="utf-8") as f:
             f.write(f"Scenario {scenario_id}: {scenario['name']}\n")
             f.write(f"Patient  : {scenario['patient']}\n")
             f.write(f"Goal     : {scenario['goal']}\n")

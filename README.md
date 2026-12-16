@@ -7,12 +7,6 @@ realistic patient conversations to evaluate agent quality and find bugs.
 
 See ARCHITECTURE.md for full system design and decision rationale.
 
-## Quick Start
-
-```bash
-python make_calls.py
-```
-
 ## Setup
 
 ### 1. Accounts needed

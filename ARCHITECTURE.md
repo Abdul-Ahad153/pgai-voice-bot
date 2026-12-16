@@ -12,23 +12,30 @@ analysis.
 When make_calls.py triggers a call, Twilio places an outbound PSTN call to
 the PGAI test line. Once the call connects, Twilio opens a bidirectional audio
 stream to our FastAPI WebSocket server. Inbound audio from the PGAI agent
-arrives as G.711 ulaw chunks at 8kHz, which we forward directly to Deepgram's
-real-time STT WebSocket — no format conversion needed since Deepgram accepts
-ulaw natively. When Deepgram detects the agent has finished speaking
-(speech_final=True after 1.2 seconds of silence), the transcript goes to Groq's
-Llama-3.3-70B model, which responds as the patient persona defined in
-scenarios.py. The patient response text goes to Deepgram TTS, which returns
-linear16 PCM audio that we convert to ulaw in one line using Python's stdlib
-audioop module, then stream back to Twilio so the PGAI agent hears the patient.
+arrives as G.711 ulaw chunks at 8kHz. The server buffers these chunks and
+measures their loudness (RMS) to detect when the agent has finished speaking,
+which it treats as about 1 second of silence after speech.
+
+The buffered audio is then converted to WAV and transcribed by Groq Whisper
+(whisper-large-v3-turbo). The transcript goes to Groq's Llama 3.1 8B Instant
+model, which responds as the patient persona defined in scenarios.py. The
+patient response text goes to Deepgram TTS, which returns linear16 PCM audio.
+We convert that to ulaw using Python's stdlib audioop module and stream it back
+to Twilio so the PGAI agent hears the patient.
 
 ## Key Design Decisions
 
-Deepgram was chosen over Whisper for STT because it accepts ulaw audio
-directly from Twilio with no conversion, operates as a real-time WebSocket
-stream rather than batched file uploads, and has native utterance-end detection
-via utterance_end_ms. Groq was chosen for LLM inference because its speed
-(under 200ms for a 120-token response) keeps the patient response latency low
-enough to feel natural on a phone call. The audioop conversion from linear16
-to ulaw is a single stdlib call with no ffmpeg or pydub dependency, which keeps
-the setup simple and cross-platform. All conversation history is maintained
-across turns so the patient remembers context from earlier in the call.
+Transcription and the patient LLM both run on Groq, so one API key and one
+client cover both steps. Turn detection is done locally with a simple RMS
+silence check, so audio is only sent for transcription once the agent has
+finished a full utterance. Audio that arrives while the patient is speaking is
+ignored, which stops the bot from responding in the middle of its own turn.
+
+Deepgram is used only for text-to-speech. Its output is requested as linear16
+at 8kHz, so the conversion to ulaw is a single stdlib call with no ffmpeg or
+pydub dependency. This keeps the setup simple and cross-platform. All
+conversation history is maintained across turns so the patient remembers
+context from earlier in the call.
+
+audioop was removed from the standard library in Python 3.13, so requirements.txt
+installs the audioop-lts package as a drop-in replacement on 3.13 and newer.
