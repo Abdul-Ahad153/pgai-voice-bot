@@ -5,7 +5,7 @@ Date/Time: 20260623_194138
 ============================================================
 
 [PGAI AGENT]:
-This call may be recorded for quality and training purposes. Para Español, oprima el dos. Thanks for calling Pivot Point Orthopedics, part of Pretty Good AI. Am I speaking with tests?
+This call may be recorded for quality and training purposes. Para EspaÃ±ol, oprima el dos. Thanks for calling Pivot Point Orthopedics, part of Pretty Good AI. Am I speaking with tests?
 
 [PATIENT (bot)]:
 No, my name is Linda Park, and I'm calling about a medication refill, actually. I'm a patient of Dr. Chen.

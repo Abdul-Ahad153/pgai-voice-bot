@@ -5,7 +5,7 @@ Date/Time: 20260623_194138
 ============================================================
 
 [PGAI AGENT]:
-This call may be recorded for quality and training purposes. Para español, oprima el 2.
+This call may be recorded for quality and training purposes. Para espaÃ±ol, oprima el 2.
 
 [PATIENT (bot)]:
 Hi, I'd like to speak with someone about an appointment I have scheduled, can you help me with that?

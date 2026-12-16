@@ -5,7 +5,7 @@ Date/Time: 20260623_194138
 ============================================================
 
 [PGAI AGENT]:
-This call may be recorded for quality and training purposes. Para español, oprima el dos. Thanks for calling Pivot Point Orthopedics, part of Pretty Good AI. Am I speaking with TEST?
+This call may be recorded for quality and training purposes. Para espaÃ±ol, oprima el dos. Thanks for calling Pivot Point Orthopedics, part of Pretty Good AI. Am I speaking with TEST?
 
 [PATIENT (bot)]:
 No, my name is Sarah Johnson, and I'm calling to schedule an appointment, please.
